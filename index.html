@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172d42"><link rel="manifest" href="manifest.webmanifest"><meta name="description" content="Panda Pop Adventure — a cheerful original block-blast puzzle adventure.">
+<title>Panda Pop Adventure</title>
+<style>
+:root{--navy:#172d42;--deep:#102337;--cream:#fff8e9;--gold:#ffca55;--mint:#83e2bd;--pink:#ff718b;--blue:#4fc5ee;--shadow:0 12px 28px #0b1b2b55}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#12283b;color:white;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 0%,#527b8a 0,#213e54 42%,#102337 100%);min-height:100svh}
+button{font:inherit;border:0;cursor:pointer;color:inherit;touch-action:manipulation}
+#app{width:min(100%,560px);min-height:100svh;margin:auto;position:relative;overflow:hidden;background:linear-gradient(180deg,#6c9e9c 0%,#477c83 30%,#203e56 70%,#152c42 100%);box-shadow:0 0 50px #0008}
+#app:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff16,transparent 35%,#071b2c33);pointer-events:none;z-index:0}
+.screen{position:relative;z-index:1;min-height:100svh;padding:18px 18px 26px;display:none;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+.topline{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:clamp(25px,7vw,37px);font-weight:1000;letter-spacing:-1.5px;line-height:.95;text-shadow:0 3px 0 #25435a,0 6px 12px #10233788}
+.brand span{color:#ffe078}.subbrand{font-size:11px;letter-spacing:3px;font-weight:900;color:#e7fff4;margin-top:7px}
+.pill{background:#102b40aa;border:1px solid #ffffff35;border-radius:18px;padding:9px 13px;font-weight:900;box-shadow:inset 0 1px #ffffff22}
+.hero{width:100%;height:min(44svh,340px);min-height:230px;position:relative;margin:12px 0 2px;display:flex;justify-content:center;align-items:center}
+.hero img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 15px 12px #091b2c88);border-radius:28px;mix-blend-mode:screen}
+.speech{position:absolute;right:1%;top:7%;background:#fff8e9;color:#243d50;border-radius:18px;padding:10px 13px;font-size:13px;font-weight:900;max-width:48%;box-shadow:var(--shadow);transform:rotate(2deg)}
+.speech:after{content:"";position:absolute;bottom:-9px;left:24px;border-width:10px 10px 0 0;border-style:solid;border-color:#fff8e9 transparent transparent transparent}
+.primary,.secondary,.smallbtn{border-radius:18px;font-weight:1000;letter-spacing:.2px;box-shadow:0 5px 0 #0a2034aa,0 10px 20px #07172744;transition:transform .12s,filter .12s}
+.primary{background:linear-gradient(#ffe27c,#ffb93e);color:#53391d;padding:16px 28px;font-size:20px;width:min(100%,310px);text-shadow:0 1px #fff8}
+.secondary{background:linear-gradient(#a6f2d4,#54c99d);color:#143c3a;padding:13px 20px;font-size:15px}
+.smallbtn{background:#24465e;padding:10px 13px;border:1px solid #ffffff28;font-size:13px}
+button:active{transform:translateY(4px) scale(.98);filter:brightness(.96)}
+.buttonrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;width:100%}
+.credit{font-size:11px;letter-spacing:1.1px;color:#d4e9e5aa;margin-top:auto;padding-top:18px;text-align:center}
+.panel{width:100%;background:linear-gradient(145deg,#ffffffed,#eaf5f0ed);color:#203c4f;border:2px solid #ffffff99;border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 10px;font-size:19px}
+.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;width:100%;margin:16px 0}
+.level{aspect-ratio:1;border-radius:14px;background:linear-gradient(#fff,#d8f0e8);color:#24455a;font-weight:1000;font-size:18px;box-shadow:0 4px 0 #98b9b1;border:2px solid #ffffffaa;position:relative}
+.level.locked{background:#8ca3a4;color:#e3ece9;box-shadow:0 4px 0 #536d75}
+.level.done:after{content:"★";position:absolute;right:3px;top:-7px;color:#ffbf35;text-shadow:0 2px #9a6420;font-size:15px}
+.gamehead{width:100%;display:flex;align-items:center;justify-content:space-between;gap:7px;margin:4px 0 12px}
+.stat{background:#102b40c9;border:1px solid #ffffff35;border-radius:15px;padding:8px 10px;text-align:center;min-width:75px}
+.stat small{display:block;font-size:10px;color:#b9d8d4;font-weight:800;letter-spacing:1px}.stat b{font-size:20px}
+.goalbar{width:100%;display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.goal{background:#fff8e9;color:#30495b;border-radius:14px;padding:7px 12px;font-weight:1000;box-shadow:0 4px 0 #a3a79b}
+.panda-mini{display:flex;align-items:center;gap:8px;background:#15364caa;border-radius:16px;padding:6px 10px;font-size:12px;font-weight:900;margin-bottom:9px;width:100%}
+.panda-mini .face{font-size:29px;filter:drop-shadow(0 3px 2px #0004)}
+.boardwrap{width:100%;max-width:470px;padding:9px;border-radius:22px;background:linear-gradient(145deg,#d2e9d9,#709d9c);box-shadow:0 8px 0 #294b5a,0 18px 30px #081b2c77;border:3px solid #e9fff2}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;touch-action:manipulation}
+.tile{aspect-ratio:1;border-radius:11px;position:relative;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.8vw,27px);font-weight:1000;text-shadow:0 2px 0 #ffffff88,0 3px 4px #172d4277;border:2px solid #ffffff66;box-shadow:inset 0 3px 0 #ffffff66,inset 0 -4px 0 #0002,0 3px 0 #19364a66;transition:transform .12s,filter .12s;overflow:hidden}
+.tile:active{transform:scale(.9)}
+.c0{background:linear-gradient(145deg,#ff91a1,#ed476a)}.c1{background:linear-gradient(145deg,#80e5ff,#28a8dd)}.c2{background:linear-gradient(145deg,#a1f2a7,#3ebd73)}.c3{background:linear-gradient(145deg,#ffe58b,#f4ad32)}.c4{background:linear-gradient(145deg,#c6b2ff,#8964dc)}
+.tile.crate{background:linear-gradient(145deg,#b98a5e,#795033);border:3px solid #e4c59a;color:#fff1d4}.tile.ice{filter:saturate(.45);outline:3px solid #d8f8ff;outline-offset:-4px}
+.tile.rocket{background:linear-gradient(145deg,#fff0a6,#ff9f3d);color:#9a401e}.tile.bomb{background:radial-gradient(circle at 35% 25%,#ffedaa,#ff684c 62%,#a92d4a);color:#fff}.tile.disco{background:conic-gradient(#ff7a8c,#ffd45e,#71e7bd,#6bcaff,#b78cff,#ff7a8c);color:white;text-shadow:0 2px 4px #333}
+.tile.empty{visibility:hidden}.tile.pop{animation:pop .22s ease forwards}
+@keyframes pop{to{transform:scale(.1) rotate(20deg);opacity:0}}
+.boosters{display:flex;gap:9px;margin:13px 0 9px;width:100%;justify-content:center}
+.boost{flex:1;max-width:110px;background:linear-gradient(#fff8e9,#cfe6df);color:#23445a;border-radius:15px;padding:9px 4px;font-size:12px;font-weight:1000;box-shadow:0 4px 0 #8caea6}
+.boost b{display:block;font-size:24px}
+.hint{font-size:11px;color:#e6f7edaa;text-align:center;margin:4px 0 0}
+.modal{position:absolute;z-index:5;inset:0;background:#071827bb;display:none;align-items:center;justify-content:center;padding:22px}
+.modal.show{display:flex}.modalcard{width:100%;background:linear-gradient(150deg,#fff9e9,#d8f1e7);color:#244156;border-radius:26px;padding:22px;text-align:center;box-shadow:0 20px 60px #0008;border:3px solid #fff}
+.modalcard h2{font-size:28px;margin:0 0 8px}.modalcard p{line-height:1.45}
+.toast{position:absolute;z-index:7;top:14%;left:50%;transform:translateX(-50%);background:#fff8e9;color:#244156;padding:11px 17px;border-radius:18px;font-weight:1000;box-shadow:var(--shadow);display:none;white-space:nowrap}
+.toast.show{display:block;animation:toast .2s ease}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+#episodebg{position:absolute;inset:0;opacity:.18;background-size:cover;background-position:center;pointer-events:none}
+@media(min-height:850px){.hero{height:38svh}.boardwrap{max-width:490px}}
+@media(max-width:370px){.screen{padding:14px 12px}.tile{border-radius:8px}.boardwrap{padding:6px}.boost{font-size:11px}}
+</style>
+</head>
+<body><main id="app">
+<div id="episodebg"></div>
+<section id="home" class="screen active">
+ <div class="topline"><div><div class="brand"><span>PANDA</span> POP</div><div class="subbrand">ADVENTURE</div></div><button class="pill" id="homeSettings">⚙️</button></div>
+ <div class="hero"><img src="assets/white-panda-hero.jpg" alt="White panda mascot"><div class="speech" id="homeSpeech">Ready to pop some blocks?</div></div>
+ <div class="panel" style="text-align:center"><h2>🐼 A tiny panda. A BIG adventure!</h2><div style="font-size:13px;line-height:1.45">Blast colorful cubes, make powerful combos and help Pogo the Panda escape tricky traps.</div></div>
+ <div class="buttonrow"><button class="primary" id="playBtn">▶ PLAY NOW</button></div>
+ <div class="buttonrow"><button class="secondary" id="levelsBtn">🗺 LEVELS</button><button class="smallbtn" id="howBtn">HOW TO PLAY</button></div>
+ <div class="credit">MADE WITH ♥ BY <b>Muhammad Usman Channa</b></div>
+</section>
+<section id="levels" class="screen">
+ <div class="topline"><button class="smallbtn" id="levelsBack">← BACK</button><div class="brand" style="font-size:25px">LEVEL MAP</div><div class="pill">⭐ <span id="starCount">0</span></div></div>
+ <div class="panel" style="margin-top:18px"><h2>🌿 Bamboo Valley</h2><div>Choose a level and help Pogo on his journey.</div><div class="levelgrid" id="levelGrid"></div><div style="font-size:12px;color:#527080">More worlds unlock as you progress!</div></div>
+ <div class="credit">PANDA POP ADVENTURE</div>
+</section>
+<section id="game" class="screen">
+ <div class="gamehead"><button class="smallbtn" id="exitGame">✕</button><div class="stat"><small>LEVEL</small><b id="levelNum">1</b></div><div class="stat"><small>MOVES</small><b id="moves">22</b></div><div class="stat"><small>SCORE</small><b id="score">0</b></div><button class="smallbtn" id="pauseBtn">Ⅱ</button></div>
+ <div class="goalbar"><div class="goal">🎋 <span id="goalBamboo">12</span></div><div class="goal">📦 <span id="goalCrates">0</span></div><div class="goal">⭐ <span id="goalStars">0</span></div></div>
+ <div class="panda-mini"><span class="face" id="pandaFace">🐼</span><span id="pandaTalk">Pogo: Let's do this!</span><span style="margin-left:auto">❤️ <span id="lives">5</span></span></div>
+ <div class="boardwrap"><div id="board"></div></div>
+ <div class="boosters">
+  <button class="boost" data-boost="hammer"><b>🔨</b>HAMMER <span id="hammerCount">3</span></button>
+  <button class="boost" data-boost="row"><b>🧤</b>ROW POP <span id="rowCount">2</span></button>
+  <button class="boost" data-boost="shuffle"><b>🎲</b>SHUFFLE <span id="shuffleCount">2</span></button>
+ </div>
+ <div class="hint">Tap groups of matching colors • Bigger groups make power-ups!</div>
+</section>
+<section id="settings" class="screen">
+ <div class="topline"><button class="smallbtn" id="settingsBack">← BACK</button><div class="brand" style="font-size:25px">SETTINGS</div><span>⚙️</span></div>
+ <div class="panel" style="margin-top:22px">
+  <h2>🎵 Game preferences</h2>
+  <p><label><input type="checkbox" id="soundToggle" checked> Sound effects</label></p>
+  <p><label><input type="checkbox" id="vibeToggle" checked> Haptic feedback (where supported)</label></p>
+  <p><label><input type="checkbox" id="motionToggle" checked> Animations</label></p>
+  <button class="secondary" id="resetBtn">Reset game progress</button>
+ </div>
+ <div class="credit">Panda Pop Adventure · Version 1.0<br>Developer: Muhammad Usman Channa</div>
+</section>
+<div class="modal" id="modal"><div class="modalcard"><div style="font-size:54px" id="modalEmoji">🐼</div><h2 id="modalTitle">Paused</h2><p id="modalText">Take a breath!</p><div class="buttonrow" id="modalButtons"></div></div></div>
+<div class="toast" id="toast"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const screens=['home','levels','game','settings'];
+let current='home',level=1,moves=22,score=0,bamboo=0,crates=0,stars=0,board=[],busy=false,boostMode='',sound=true,animations=true,lives=5;
+let inventory={hammer:3,row:2,shuffle:2};
+const colors=5,cols=8,rows=8;
+const saved=JSON.parse(localStorage.getItem('pandaPopSave')||'{}');
+let unlocked=saved.unlocked||1,totalStars=saved.totalStars||0,completed=saved.completed||{};
+inventory={...inventory,...(saved.inventory||{})};
+function save(){localStorage.setItem('pandaPopSave',JSON.stringify({unlocked,totalStars,completed,inventory}));}
+function showScreen(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));current=id;if(id==='levels')renderLevels();}
+function speak(text,face='🐼'){ $('pandaTalk').textContent='Pogo: '+text; $('pandaFace').textContent=face; }
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500);}
+function beep(freq=520,dur=.07){if(!sound)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+function vibrate(){if($('vibeToggle').checked&&navigator.vibrate)navigator.vibrate(16)}
+function randColor(){return Math.floor(Math.random()*colors)}
+function newTile(){return {type:'color',c:randColor(),hp:0};}
+function startLevel(n){
+ level=n;moves=Math.max(14,23-Math.floor((n-1)*.35));score=0;bamboo=Math.min(12+Math.floor(n*1.8),34);crates=n<3?0:Math.min(2+Math.floor(n/2),12);stars=0;busy=false;boostMode='';
+ board=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{
+   if(crates>0&&((r+c*2+n)%11===0)&&r>1){crates--;return {type:'crate',hp:n>8?2:1};}
+   if(n>4&&Math.random()<.045)return {type:'ice',c:randColor(),hp:1};
+   return newTile();
+ }));
+ // make sure there are available groups
+ for(let i=0;i<4;i++){let r=Math.floor(Math.random()*rows),c=Math.floor(Math.random()*cols);if(c<cols-1)board[r][c+1]={...board[r][c]};}
+ updateHUD();renderBoard();showScreen('game');speak('A new puzzle! I am ready.','🐼');setEpisode();
+}
+function setEpisode(){let ep=Math.min(4,Math.floor((level-1)/10));let names=['bamboo-grove','lava-cavern','frosty-peaks','sunset-desert','cloud-kingdom'];$('episodebg').style.backgroundImage=`url(assets/${names[ep]}.jpg)`;}
+function updateHUD(){
+ $('levelNum').textContent=level;$('moves').textContent=moves;$('score').textContent=score;
+ $('goalBamboo').textContent=bamboo;$('goalCrates').textContent=crates;$('goalStars').textContent=stars;
+ $('lives').textContent=lives;$('hammerCount').textContent=inventory.hammer;$('rowCount').textContent=inventory.row;$('shuffleCount').textContent=inventory.shuffle;
+}
+function renderBoard(){
+ const el=$('board');el.innerHTML='';
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const t=board[r][c],b=document.createElement('button');b.className='tile '+(t.type==='color'?'c'+t.c:t.type);
+  if(t.type==='crate'){b.textContent='📦';if(t.hp>1)b.textContent='🪵';}
+  else if(t.type==='ice'){b.textContent=['🔹','💎','❄️','🧊','💠'][t.c];b.classList.add('ice');}
+  else if(t.type==='rocket')b.textContent=t.dir==='h'?'🚀':'⬆️';
+  else if(t.type==='bomb')b.textContent='💣';
+  else if(t.type==='disco')b.textContent='🌈';
+  else b.textContent=['♥','◆','●','☾','✦'][t.c];
+  b.dataset.r=r;b.dataset.c=c;b.addEventListener('click',()=>tap(r,c));el.appendChild(b);
+ }
+}
+function neighbors(r,c){return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>y>=0&&x>=0&&y<rows&&x<cols);}
+function groupAt(r,c){
+ let t=board[r][c];if(!t||t.type!=='color')return [];
+ let seen=new Set([r+','+c]),q=[[r,c]];
+ while(q.length){let [y,x]=q.pop();neighbors(y,x).forEach(([ny,nx])=>{let k=ny+','+nx,v=board[ny][nx];if(!seen.has(k)&&v&&v.type==='color'&&v.c===t.c){seen.add(k);q.push([ny,nx]);}})}
+ return [...seen].map(k=>k.split(',').map(Number));
+}
+function tap(r,c){
+ if(busy)return;let t=board[r][c];if(!t)return;
+ if(boostMode){useBoost(r,c);return;}
+ if(t.type==='rocket'||t.type==='bomb'||t.type==='disco'){moves--;activateSpecial(r,c);finishMove();return;}
+ let g=groupAt(r,c);if(g.length<2){speak('Try a bigger color group!','🤔');beep(250);return;}
+ moves--;let make=g.length>=9?'disco':g.length>=7?'bomb':g.length>=5?'rocket':null;
+ g.forEach(([y,x])=>{board[y][x]=null;score+=10;if(Math.random()<.19&&bamboo>0)bamboo--;});
+ if(make){let [y,x]=g[Math.floor(g.length/2)];board[y][x]={type:make,dir:Math.random()>.5?'h':'v'};speak(make==='disco'?'Whoa! A rainbow blast!':make==='bomb'?'Boom time!':'Rocket power!','🤩');}
+ else speak(['Nice pop!','That was satisfying!','Keep going!'][Math.floor(Math.random()*3)],'😄');
+ // Adjacent crate damage
+ g.forEach(([y,x])=>neighbors(y,x).forEach(([ny,nx])=>{let v=board[ny][nx];if(v&&v.type==='crate'){v.hp--;if(v.hp<=0){board[ny][nx]=null;crates--;score+=30;}}else if(v&&v.type==='ice'){v.hp--;if(v.hp<=0){board[ny][nx]=newTile();score+=20;}}}));
+ collapse();beep(620,.09);vibrate();finishMove();
+}
+function activateSpecial(r,c){
+ let t=board[r][c];if(!t)return;let targets=[];
+ if(t.type==='rocket'){if(t.dir==='h')for(let x=0;x<cols;x++)targets.push([r,x]);else for(let y=0;y<rows;y++)targets.push([y,c]);}
+ if(t.type==='bomb'){for(let y=Math.max(0,r-1);y<=Math.min(rows-1,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(cols-1,c+1);x++)targets.push([y,x]);}
+ if(t.type==='disco'){let cc=randColor();for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(board[y][x]?.c===cc)targets.push([y,x]);}
+ targets.push([r,c]);let uniq=[...new Map(targets.map(p=>[p.join(','),p])).values()];
+ uniq.forEach(([y,x])=>clearCell(y,x));collapse();score+=uniq.length*15;speak('Mega combo! You are amazing!','🤯');beep(850,.15);finishMove();
+}
+function clearCell(y,x){let t=board[y][x];if(!t)return;if(t.type==='crate'){t.hp--;if(t.hp<=0){board[y][x]=null;crates--;}}else{if(t.type==='color'&&bamboo>0&&Math.random()<.35)bamboo--;board[y][x]=null;}}
+function collapse(){
+ for(let c=0;c<cols;c++){let arr=[];for(let r=rows-1;r>=0;r--)if(board[r][c])arr.push(board[r][c]);while(arr.length<rows)arr.push(newTile());for(let r=rows-1,i=0;r>=0;r--,i++)board[r][c]=arr[i];}
+}
+function useBoost(r,c){
+ let b=boostMode;if(inventory[b]<=0){toast('No boosters left!');boostMode='';return;}
+ inventory[b]--;boostMode='';
+ if(b==='hammer'){clearCell(r,c);score+=20;speak('Pogo smash!','😎');}
+ if(b==='row'){for(let x=0;x<cols;x++)clearCell(r,x);speak('Row cleared!','🤩');}
+ if(b==='shuffle'){let arr=[];board.flat().forEach(t=>{if(t&&t.type==='color')arr.push(t)});for(let r2=0;r2<rows;r2++)for(let c2=0;c2<cols;c2++)if(board[r2][c2]?.type==='color')board[r2][c2]=arr.splice(Math.floor(Math.random()*arr.length),1)[0]||newTile();speak('Mix it up!','😵‍💫');}
+ collapse();updateHUD();renderBoard();save();
+}
+function finishMove(){
+ updateHUD();renderBoard();
+ if(bamboo<=0&&crates<=0){winLevel();return;}
+ if(moves<=0){loseLevel();return;}
+}
+function winLevel(){
+ busy=true;let earned=moves>=10?3:moves>=5?2:1;totalStars+=earned;completed[level]=earned;unlocked=Math.max(unlocked,level+1);save();
+ modal('🏆','LEVEL COMPLETE!',`Pogo is safe! You earned ${earned} star${earned>1?'s':''}.`,[['NEXT LEVEL',()=>{closeModal();startLevel(level+1)}],['LEVEL MAP',()=>{closeModal();showScreen('levels')}]]);speak('We did it! High paw!','🥳');beep(1000,.2);
+}
+function loseLevel(){busy=true;modal('🥺','SO CLOSE!', 'Pogo believes in you. Try this level again!',[['TRY AGAIN',()=>{closeModal();startLevel(level)}],['LEVEL MAP',()=>{closeModal();showScreen('levels')}]]);speak('Oops! One more try?','😟');}
+function modal(emoji,title,txt,buttons){$('modalEmoji').textContent=emoji;$('modalTitle').textContent=title;$('modalText').textContent=txt;let box=$('modalButtons');box.innerHTML='';buttons.forEach(([label,fn])=>{let b=document.createElement('button');b.className='primary';b.style.fontSize='15px';b.style.padding='12px 17px';b.textContent=label;b.onclick=fn;box.appendChild(b)});$('modal').classList.add('show');}
+function closeModal(){$('modal').classList.remove('show');busy=false;}
+function renderLevels(){
+ $('starCount').textContent=totalStars;let g=$('levelGrid');g.innerHTML='';
+ for(let i=1;i<=50;i++){let b=document.createElement('button');b.className='level'+(i>unlocked?' locked':'')+(completed[i]?' done':'');b.textContent=i>unlocked?'🔒':i;b.disabled=i>unlocked;b.onclick=()=>startLevel(i);g.appendChild(b);}
+}
+$('playBtn').onclick=()=>startLevel(unlocked);$('levelsBtn').onclick=()=>showScreen('levels');
+$('levelsBack').onclick=()=>showScreen('home');$('exitGame').onclick=()=>modal('🐼','LEAVE LEVEL?','Your current attempt will not be saved.',[['KEEP PLAYING',closeModal],['EXIT',()=>{closeModal();showScreen('levels')}]]);$('pauseBtn').onclick=()=>modal('⏸️','PAUSED','Take a little break, adventurer.',[['RESUME',closeModal],['RESTART',()=>{closeModal();startLevel(level)}]]);
+$('homeSettings').onclick=()=>showScreen('settings');$('settingsBack').onclick=()=>showScreen('home');
+$('howBtn').onclick=()=>modal('💡','HOW TO PLAY','Tap 2+ touching cubes of the same color. Groups of 5 make Rockets, 7 make Bombs and 9 make Rainbow Disco balls. Clear bamboo and crates before moves run out.',[['GOT IT',closeModal]]);
+document.querySelectorAll('.boost').forEach(b=>b.onclick=()=>{let type=b.dataset.boost;if(inventory[type]<=0){toast('No boosters left!');return;}boostMode=type;toast(type==='hammer'?'Tap a tile to smash it':type==='row'?'Tap any tile to clear its row':'Tap any tile to shuffle');});
+$('soundToggle').onchange=e=>sound=e.target.checked;$('motionToggle').onchange=e=>animations=e.target.checked;
+$('resetBtn').onclick=()=>modal('⚠️','RESET PROGRESS?','This will clear your saved levels and stars.',[['CANCEL',closeModal],['RESET',()=>{localStorage.removeItem('pandaPopSave');unlocked=1;totalStars=0;completed={};inventory={hammer:3,row:2,shuffle:2};save();closeModal();showScreen('home');toast('Progress reset')}]]);
+
+// Friendly idle dialogue on title screen
+const greetings=['Ready to pop some blocks?','I smell bamboo… and adventure!','Let’s make a BIG combo!','Paws up, puzzle time!'];
+let gi=0;setInterval(()=>{if(current==='home'){$('homeSpeech').textContent=greetings[gi++%greetings.length]}},4200);
+})();
+</script></body></html>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>

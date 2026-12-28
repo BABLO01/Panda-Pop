@@ -1,0 +1,9 @@
+{
+  "name": "Panda Pop Adventure",
+  "short_name": "Panda Pop",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#172d42",
+  "theme_color": "#172d42",
+  "icons": []
+}
